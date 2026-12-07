@@ -1,6 +1,6 @@
-# Hi, I'm Hadya 
+# Hi, I'm Hadya 👋
 
-Aspiring Cloud / DevOps / Platform Engineer — self-taught, and I design and build my own infrastructure instead of collecting certificates.
+Aspiring Cloud / DevOps / Platform Engineer — self-taught, and I design, build, break, and recover my own production platform instead of collecting certificates.
 
 ## Why cloud and infrastructure
 
@@ -16,18 +16,26 @@ Every part of the platform is my design, in code:
 
 | Repo | What it is |
 | --- | --- |
+| [expense-tracker](https://github.com/hadyatotakhail08-web/expense-tracker) | The app + Kubernetes (k3s) + GitOps with ArgoCD + a hand-written Helm chart + CI/CD + real incident write-ups |
 | [expense-tracker-infra](https://github.com/hadyatotakhail08-web/expense-tracker-infra) | **The platform, designed in Terraform**: server, network rules, least-privilege permissions, dev/prod environments, budget alerting, drift detection |
-| [expense-tracker](https://github.com/hadyatotakhail08-web/expense-tracker) | The app + Docker + CI/CD + Prometheus/Grafana monitoring + real incident write-ups |
-| [expense-tracker-ansible](https://github.com/hadyatotakhail08-web/expense-tracker-ansible) | Server automation, proven idempotent and self-healing |
+| [expense-tracker-ansible](https://github.com/hadyatotakhail08-web/expense-tracker-ansible) | Server automation from the platform's earlier era, proven idempotent and self-healing |
 
 Design decisions I made and why (the creative part):
 
+- **Git is the single source of truth for the cluster.** ArgoCD watches the repo: manual changes in the cluster get reverted automatically, and a git commit applies itself. I proved both directions in production.
+- **One writer per concern.** ArgoCD owns the manifests; the CI pipeline only rolls out images. When both tried to manage the same Deployment, they fought — and the fix became a design rule.
 - **SSH open only to my IP, HTTPS open to the world, HTTP only for redirects** — security as architecture, not an afterthought
-- **Terraform state in S3 with locking** — so two engineers (or two scripts) can never build conflicting infrastructure, even though it's just me today
-- **Dev and prod as the same code with different values** — so a change is proven in dev before it can touch production
+- **Terraform state in S3 with locking** — so two runs can never build conflicting infrastructure
+- **Dev and prod as the same code with different values** — a change is proven in dev before it can touch production
 - **Manual approval gate on every deploy** — a one-line change turns it into a team workflow
 - **A $10/month budget with email alerts** — the platform is designed to be cheap to run, and I pay for it myself
-- **Monitoring designed to be tested**: I stopped the app on purpose and timed the alert emails end to end, because a design you haven't tested is a guess
+- **Everything verified by breaking it**: probe-kill tests, a pod deleted mid-traffic with zero dropped requests, alert emails timed end to end — a design you haven't tested is a guess
+
+## The headline: I destroyed production on purpose
+
+The platform's final exam was a disaster-recovery drill: `terraform destroy` on the entire AWS stack, then time the rebuild. **~23 minutes from destroy-complete to a fully recovered, live, HTTPS-serving app** — one `terraform apply`, one ArgoCD Application manifest, and git rebuilt the rest. Mid-drill, my internet dropped during the destroy, and I recovered the orphaned Terraform state lock using the crash-recovery flow I'd only ever read about.
+
+Full story in the [main repo](https://github.com/hadyatotakhail08-web/expense-tracker).
 
 ## How I learn
 
@@ -36,21 +44,23 @@ Tutorials didn't stick for me — I'd "know" a topic until I needed it. So every
 - My own firewall rule locked me out when my home IP changed overnight — a correct design with an unplanned consequence
 - Docker silently served old code for days because a named volume shadowed the app — the design looked right and wasn't
 - nginx reported "running" while serving nothing — the check that proved it (`ss -tlnp`) is now part of how I verify every design
+- CI and ArgoCD fought over the same resource until I made one the sole owner — overlapping authority is a bug, not a feature
 - A forgotten dev instance billed me for a month — now the cost design includes a monthly check, not just an alert
 
 Every mistake became a commit, a config fix, and a design rule I keep.
 
 ## What I work with
 
-AWS (EC2, IAM, S3, Secrets Manager, Budgets) · Terraform · Linux (Ubuntu, systemd, nginx) · Docker & Docker Compose · GitHub Actions · Ansible · Prometheus · Grafana · Alertmanager · Python · Git
+AWS (EC2, IAM, S3, Secrets Manager, Budgets) · Terraform · Kubernetes (k3s) · Helm · ArgoCD · Linux (Ubuntu, systemd, nginx) · Docker & Docker Compose · GitHub Actions (incl. self-hosted runners) · Ansible · Prometheus · Grafana · Alertmanager · Python · Git
 
 ## Currently working on
 
-- Kubernetes (EKS) — designing the next architecture for the platform
-- GitOps with ArgoCD
-- Backups and disaster recovery design
+- Re-homing the Prometheus/Grafana/Alertmanager stack onto the Kubernetes cluster
+- Multi-arch container builds in CI
+- A second real service on the Helm chart, to prove the platform story
+- AWS Solutions Architect Associate (exam prep)
 
 ## Get in touch
 
--  [h_totakhail@icloud.com](mailto:h_totakhail@icloud.com)
--  Open to junior Cloud / DevOps / Platform roles in London
+- 📫 [hadyatotakhail@icloud.com](mailto:hadyatotakhail@icloud.com)
+- 💼 Open to junior Cloud / DevOps / Platform roles in London

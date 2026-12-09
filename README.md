@@ -1,4 +1,4 @@
-# Hi, I'm Hadya 👋
+# Hi, I'm Hadya 
 
 Aspiring Cloud / DevOps / Platform Engineer — self-taught, and I design, build, break, and recover my own production platform instead of collecting certificates.
 
